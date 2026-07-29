@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>LiveMAM — Upload Externo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0C0C10;
+  --sidebar:#111117;
+  --card:#1A1A21;
+  --card-hover:#21212A;
+  --border:#2A2A33;
+  --text:#E9E9EE;
+  --muted:#8A8A96;
+  --muted2:#5C5C66;
+  --purple:#8577F5;
+  --purple-dim:#6D5FE0;
+  --red:#E35B52;
+  --green:#3ECF7E;
+  --blue:#4EA1F0;
+  --amber:#F0B840;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'Inter',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.app{display:flex;min-height:100vh;}
+
+/* ---------- sidebar ---------- */
+.sidebar{
+  width:216px;flex-shrink:0;background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:18px 12px;
+}
+.logo{display:flex;align-items:center;gap:9px;padding:6px 8px 22px;}
+.logo .diamond{
+  width:20px;height:20px;background:linear-gradient(135deg,var(--purple),#4B3FD9);
+  transform:rotate(45deg);border-radius:4px;flex-shrink:0;
+}
+.logo span{font-weight:700;font-size:16px;letter-spacing:.01em;}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;
+  color:var(--muted);font-size:13.5px;font-weight:500;cursor:pointer;position:relative;
+}
+.nav-item:hover{background:#1A1A22;color:var(--text);}
+.nav-item.active{background:#20202B;color:var(--text);}
+.nav-item .ic{width:16px;height:16px;flex-shrink:0;opacity:.85;display:flex;align-items:center;justify-content:center;}
+.nav-item.active .ic{opacity:1;color:var(--purple);}
+.badge-new{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;background:var(--purple);color:#fff;
+  padding:1px 5px;border-radius:8px;margin-left:auto;letter-spacing:.03em;
+}
+.nav-sep{height:1px;background:var(--border);margin:10px 4px;}
+.user-box{
+  border-top:1px solid var(--border);padding-top:12px;margin-top:8px;
+  display:flex;align-items:center;gap:9px;padding-left:6px;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);}
+.user-box .who{font-size:12.5px;color:var(--muted);}
+.avatar{
+  width:26px;height:26px;border-radius:6px;background:#2C2C38;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:700;color:var(--text);
+}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;padding:26px 32px 60px;}
+
+/* library header */
+.lib-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;}
+h1{font-size:24px;font-weight:700;margin:0 0 4px;}
+.subtitle{color:var(--muted);font-size:13px;}
+.stats{display:flex;gap:8px;flex-wrap:wrap;}
+.stat-pill{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:7px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;
+}
+.stat-pill b{color:var(--text);font-weight:700;}
+.stat-pill.warn{border-color:rgba(240,184,64,.4);color:var(--amber);}
+.stat-pill.warn b{color:var(--amber);}
+
+/* dropzone */
+.dropzone{
+  margin:18px 0 22px;border:1.5px dashed var(--border);border-radius:10px;
+  padding:22px;display:flex;align-items:center;gap:16px;background:#131318;
+  transition:border-color .15s;cursor:pointer;
+}
+.dropzone:hover{border-color:var(--purple-dim);}
+.dropzone .dz-icon{
+  width:42px;height:42px;border-radius:8px;background:#1E1E28;display:flex;align-items:center;
+  justify-content:center;color:var(--purple);flex-shrink:0;font-size:20px;
+}
+.dropzone .dz-text b{display:block;font-size:14px;margin-bottom:2px;}
+.dropzone .dz-text span{color:var(--muted);font-size:12.5px;}
+.dropzone .dz-btn{
+  margin-left:auto;background:var(--purple-dim);color:#fff;border:none;border-radius:7px;
+  padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;
+}
+.dropzone .dz-btn:hover{background:var(--purple);}
+
+/* filter bar */
+.filterbar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.fselect,.fsearch{
+  background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--text);
+  padding:8px 12px;font-size:13px;font-family:inherit;
+}
+.fsearch{flex:1;min-width:180px;}
+.fsearch::placeholder{color:var(--muted2);}
+.flink{color:var(--muted);font-size:12.5px;cursor:pointer;}
+.flink:hover{color:var(--text);}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:9px;overflow:hidden;
+  cursor:pointer;transition:border-color .15s,transform .1s;
+}
+.card:hover{border-color:var(--purple-dim);transform:translateY(-1px);}
+.thumb{
+  height:110px;display:flex;align-items:center;justify-content:center;position:relative;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+}
+.thumb .quote{position:absolute;top:8px;left:10px;font-size:11px;color:rgba(255,255,255,.35);font-family:'IBM Plex Mono',monospace;}
+.card-body{padding:11px 12px 13px;}
+.card-title{font-size:12.5px;font-weight:700;margin:0 0 5px;font-family:'IBM Plex Mono',monospace;line-height:1.35;word-break:break-word;}
+.card-meta{color:var(--muted);font-size:11px;margin-bottom:8px;}
+.dots{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px;}
+.dotitem{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);}
+.dotitem .d{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.tagpill{
+  font-size:10px;color:var(--muted);background:#232330;border:1px solid var(--border);
+  padding:2px 7px;border-radius:4px;
+}
+.expiry{font-size:10.5px;color:var(--amber);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.promoted{font-size:10.5px;color:var(--green);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.card-action{
+  width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);
+  border-radius:6px;padding:6px 0;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.card-action:hover{border-color:var(--purple);color:var(--purple);}
+.card-action.done{border-color:rgba(62,207,126,.35);color:var(--green);cursor:default;}
+
+/* ---------- detail view ---------- */
+.detail{display:none;}
+.detail.show{display:block;}
+.lib-view.hide{display:none;}
+
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.back{color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:8px;display:inline-block;}
+.back:hover{color:var(--text);}
+.detail-title{font-size:16px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin:0 0 4px;}
+.detail-sub{color:var(--muted);font-size:12.5px;}
+.detail-sub .dot{color:var(--green);}
+.detail-actions{display:flex;gap:8px;flex-shrink:0;}
+.abtn{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.abtn:hover{border-color:var(--muted);}
+.abtn.primary{background:var(--purple-dim);border-color:var(--purple-dim);color:#fff;}
+.abtn.primary:hover{background:var(--purple);}
+
+.detail-layout{display:flex;gap:20px;margin-top:16px;}
+.player-col{flex:1.5;min-width:0;}
+.player{
+  background:#000;border-radius:9px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;border:1px solid var(--border);
+}
+.player .bg{position:absolute;inset:0;background:linear-gradient(160deg,#1b2a3a,#0e1520);}
+.player .scorebug{
+  position:absolute;top:14px;left:14px;background:rgba(0,0,0,.55);border-radius:5px;
+  padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#fff;display:flex;gap:8px;align-items:center;
+}
+.player .playbtn{
+  width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;z-index:2;
+}
+.scrub{height:5px;background:var(--card);border-radius:3px;margin-top:10px;overflow:hidden;}
+.scrub .fill{width:32%;height:100%;background:var(--purple);}
+.time-row{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:5px;}
+
+.io-row{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;}
+.io-box{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.io-box label{font-size:11px;color:var(--muted);}
+.io-box .val{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted2);}
+.io-box .mk{background:#232330;border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-size:10.5px;color:var(--text);}
+.extract-btn{background:var(--purple-dim);color:#fff;border:none;border-radius:7px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;}
+.extract-btn:hover{background:var(--purple);}
+.clean-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;}
+.fila-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;}
+
+.shortcuts{
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--border);
+  color:var(--muted2);font-size:11px;display:flex;gap:14px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;
+}
+.shortcuts b{color:var(--muted);}
+
+/* search panel */
+.search-col{width:360px;flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:14px;height:fit-content;}
+.search-input-row{display:flex;align-items:center;gap:8px;background:#141419;border:1px solid var(--border);border-radius:7px;padding:9px 11px;}
+.search-input-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+.seg-count{color:var(--muted);font-size:11px;white-space:nowrap;}
+.mode-row{display:flex;gap:6px;margin-top:9px;}
+.mode-btn{
+  width:30px;height:26px;border-radius:5px;background:#141419;border:1px solid var(--border);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;
+}
+.mode-btn.active{background:var(--purple-dim);color:#fff;border-color:var(--purple-dim);}
+.hint{color:var(--muted2);font-size:10.5px;margin-left:auto;align-self:center;}
+
+.results{margin-top:12px;max-height:520px;overflow-y:auto;padding-right:2px;}
+.result{padding:10px 0;border-bottom:1px solid var(--border);}
+.result:last-child{border-bottom:none;}
+.result .ts{font-family:'IBM Plex Mono',monospace;color:var(--purple);font-size:11.5px;font-weight:600;}
+.result .txt{font-size:12.5px;color:#C7C7CF;line-height:1.5;margin-top:4px;}
+.result .txt mark{background:rgba(133,119,245,.25);color:var(--text);border-radius:2px;padding:0 1px;}
+
+.promote-banner{
+  margin-top:14px;background:rgba(133,119,245,.08);border:1px solid rgba(133,119,245,.3);
+  border-radius:7px;padding:10px 12px;font-size:11.5px;color:#C9C4FA;line-height:1.5;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo"><div class="diamond"></div><span>LiveMAM</span></div>
+    <div class="nav">
+      <div class="nav-item"><span class="ic">▭</span>Biblioteca</div>
+      <div class="nav-item"><span class="ic">◎</span>Buscar</div>
+      <div class="nav-item"><span class="ic">▤</span>Conteúdos</div>
+      <div class="nav-item"><span class="ic">▦</span>Coleções</div>
+      <div class="nav-item"><span class="ic">✂</span>Meus Clipes</div>
+      <div class="nav-sep"></div>
+      <div class="nav-item active"><span class="ic">⇧</span>Upload Externo<span class="badge-new">NOVO</span></div>
+      <div class="nav-sep"></div>
+      <div class="nav-item"><span class="ic">▥</span>Database</div>
+      <div class="nav-item"><span class="ic">⚙</span>Configurações</div>
+      <div class="nav-item"><span class="ic">▦</span>Manual</div>
+    </div>
+    <div class="user-box">
+      <div class="status-dot"></div>
+      <div class="avatar">M</div>
+      <div class="who">mcanavessi</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LIBRARY VIEW -->
+    <div class="lib-view" id="libView">
+      <div class="lib-header">
+        <div>
+          <h1>Upload Externo</h1>
+          <div class="subtitle">Vídeos cortados de fontes externas (WSC, FIFA Max, TVU Search) e enviados manualmente pela equipe para busca semântica</div>
+        </div>
+        <div class="stats">
+          <div class="stat-pill"><b>18</b> vídeos</div>
+          <div class="stat-pill"><b>6.140</b> segmentos</div>
+          <div class="stat-pill"><b>42h</b> indexadas</div>
+          <div class="stat-pill warn"><b>3</b> em processamento</div>
+        </div>
+      </div>
+
+      <div class="dropzone">
+        <div class="dz-icon">⇧</div>
+        <div class="dz-text">
+          <b>Arraste vídeos MP4 aqui ou clique para selecionar</b>
+          <span>WSC · FIFA Max · TVU Search — processamento automático de transcrição e indexação semântica</span>
+        </div>
+        <button class="dz-btn">Selecionar arquivos</button>
+      </div>
+
+      <div class="filterbar">
+        <select class="fselect"><option>Evento / Campeonato</option></select>
+        <input class="fsearch" placeholder="Digite e Enter para buscar...">
+        <select class="fselect">
+          <option>Todos os status</option>
+          <option>Processando</option>
+          <option>Pronto para busca</option>
+        </select>
+        <span class="flink">Limpar</span>
+        <select class="fselect"><option>Mais recente</option></select>
+      </div>
+
+      <div class="grid" id="cardGrid"></div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="detail" id="detailView">
+      <span class="back" onclick="showLib()">← Voltar</span>
+      <div class="detail-header">
+        <div>
+          <div class="detail-title" id="detTitle">FWC_190726_COLETIVA_DESCHAMPS_EXTERNO</div>
+          <div class="detail-sub">FIFA World Cup · Cortado do FIFA Max · Enviado por mcanavessi · <span class="dot">● Pronto para busca</span></div>
+        </div>
+        <div class="detail-actions">
+          <button class="abtn">+ Coleção</button>
+          <button class="abtn primary">↓ Exportar corte</button>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <div class="player-col">
+          <div class="player">
+            <div class="bg"></div>
+            <div class="scorebug">🇫🇷 FRA <span style="opacity:.6">coletiva pós-jogo</span></div>
+            <div class="playbtn">▶</div>
+          </div>
+          <div class="scrub"><div class="fill"></div></div>
+          <div class="time-row"><span>10:30 / 34:12</span><span>MP4 · upload externo</span></div>
+
+          <div class="io-row">
+            <div class="io-box"><label>IN</label><span class="val">-:-:-</span><span class="mk">I Marcar</span></div>
+            <div class="io-box"><label>OUT</label><span class="val">-:-:-</span><span class="mk">O Marcar</span></div>
+            <div class="io-box"><label>DURAÇÃO</label><span class="val">–</span></div>
+            <button class="extract-btn">✂ Extrair X</button>
+            <button class="clean-btn">✂ LIMPO</button>
+            <button class="fila-btn">+ Fila</button>
+          </div>
+
+          <div class="shortcuts">
+            <span><b>J</b> reverso</span><span><b>K</b> play/pause</span><span><b>L</b> avanço</span>
+            <span><b>Espaço</b> play/pause</span><span><b>←/→</b> ±1s</span><span><b>Shift+←/→</b> ±10s</span>
+            <span><b>I/O</b> IN/OUT</span><span><b>X</b> extrair</span><span><b>C</b> limpar</span>
+          </div>
+
+        </div>
+
+        <div class="search-col">
+          <div class="search-input-row">
+            <input id="searchBox" value="Mbappé" placeholder="Buscar assunto, nome, palavra-chave...">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            <div class="mode-row">
+              <div class="mode-btn active">⚡</div>
+              <div class="mode-btn">✦</div>
+              <div class="mode-btn">✦✦</div>
+            </div>
+            <span class="seg-count" id="segCount">— segmentos</span>
+          </div>
+          <div class="results" id="results"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CARDS = [
+  {title:"FWC_190726_COLETIVA_DESCHAMPS_EXTERNO", src:"FIFA Max", by:"mcanavessi", date:"19/07/2026", cat:"FIFA World Cup", segs:"1.340 segmentos", status:"pronto", tags:["Deschamps","Coletiva","França"], color:"#241E3A"},
+  {title:"WTT_220726_MIXED_ZONE_EXTERNO", src:"TVU Search", by:"sgabriel", date:"22/07/2026", cat:"World Table Tennis", segs:"312 segmentos", status:"pronto", tags:["Zona Mista","Brasil"], color:"#1E3A2E"},
+  {title:"FWC_210726_TREINO_ARGENTINA_WSC", src:"WSC", by:"mcanavessi", date:"21/07/2026", cat:"FIFA World Cup", segs:"540 segmentos", status:"pronto", tags:["Treino","Argentina"], color:"#3A241E"},
+  {title:"FWC_180726_ZONA_MISTA_ESPANHA", src:"FIFA Max", by:"lmariah", date:"18/07/2026", cat:"FIFA World Cup", segs:"890 segmentos", status:"pronto", tags:["Zona Mista","Espanha"], color:"#241E3A"},
+  {title:"WTT_200726_ENTREVISTA_CALDERANO", src:"TVU Search", by:"sgabriel", date:"20/07/2026", cat:"World Table Tennis", segs:"210 segmentos", status:"processando", tags:["Entrevista","Brasil"], color:"#1E2E3A"},
+  {title:"FWC_170726_COLETIVA_TECNICO_CROACIA", src:"FIFA Max", by:"mcanavessi", date:"17/07/2026", cat:"FIFA World Cup", segs:"675 segmentos", status:"processando", tags:["Coletiva","Croácia"], color:"#3A1E1E"},
+  {title:"FWC_160726_TREINO_INGLATERRA_WSC", src:"WSC", by:"lmariah", date:"16/07/2026", cat:"FIFA World Cup", segs:"430 segmentos", status:"pronto", tags:["Treino","Inglaterra"], color:"#3A241E"},
+  {title:"FWC_150726_ZONA_MISTA_BRASIL", src:"FIFA Max", by:"mcanavessi", date:"15/07/2026", cat:"FIFA World Cup", segs:"1.020 segmentos", status:"pronto", tags:["Zona Mista","Brasil"], color:"#241E3A"},
+];
+
+const grid = document.getElementById('cardGrid');
+CARDS.forEach((c,i)=>{
+  const div = document.createElement('div');
+  div.className='card';
+  div.onclick=()=>openDetail(c);
+  const statusHtml = c.status==='pronto'
+    ? `<div class="promoted">● pronto para busca</div>`
+    : `<div class="expiry" style="color:var(--blue)">● processando…</div>`;
+  div.innerHTML = `
+    <div class="thumb" style="background:${c.color}">
+      <span class="quote">"&gt;</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">${c.title}</div>
+      <div class="card-meta">${c.date} · ${c.cat} · ${c.segs}</div>
+      <div class="dots">
+        <div class="dotitem"><span class="d" style="background:#8577F5"></span>Origem: ${c.src}</div>
+        <div class="dotitem"><span class="d" style="background:var(--green)"></span>Whisper</div>
+      </div>
+      <div class="card-meta" style="margin-top:-4px;margin-bottom:8px;">Enviado por ${c.by}</div>
+      <div class="tags">${c.tags.map(t=>`<span class="tagpill">${t}</span>`).join('')}</div>
+      ${statusHtml}
+    </div>`;
+  grid.appendChild(div);
+});
+
+const SEGMENTS = [
+  {ts:"00:10:30,000 → 00:11:00,000", text:"E aí, foram 103 jogos, 48 seleções, até aqui 307 gols narrados. Trouxe a gente para Nova York, para o MetLife Stadium, para contar a mais importante das histórias — o palco da final da Copa do Mundo de 2026.", kw:["gol"]},
+  {ts:"00:14:00,000 → 00:14:30,000", text:"Quanto vai ser o placar hoje? E quem vai ser o Mbappé do Mundial da França hoje? Deschamps evitou cravar um nome, mas reforçou a confiança no ataque titular.", kw:["mbappé"]},
+  {ts:"00:15:00,000 → 00:15:30,000", text:"A gente viu o Dembélé ganhar espaço nos últimos treinos. Deschamps comentou que a pressão do adversário argentino exige um time mais compacto no meio-campo.", kw:["dembélé","argentina","pressão"]},
+  {ts:"00:22:30,000 → 00:23:00,000", text:"Sobre a possibilidade de ser campeão pela terceira vez, o técnico disse que prefere não antecipar comemorações antes da bola rolar.", kw:["campeão"]},
+  {ts:"00:28:00,000 → 00:28:30,000", text:"Questionado sobre o desgaste físico do elenco, Deschamps evitou comentar escalação, mas destacou a pressão da fase eliminatória.", kw:["pressão"]},
+];
+
+function highlight(text, term){
+  if(!term) return text;
+  const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+  return text.replace(re,'<mark>$1</mark>');
+}
+
+function renderResults(query){
+  const box = document.getElementById('results');
+  const q = query.trim().toLowerCase();
+  const filtered = q ? SEGMENTS.filter(s => s.text.toLowerCase().includes(q) || s.kw.some(k=>k.includes(q))) : SEGMENTS;
+  document.getElementById('segCount').textContent = filtered.length + ' segmentos';
+  box.innerHTML = filtered.map(s => `
+    <div class="result">
+      <div class="ts">${s.ts}</div>
+      <div class="txt">${highlight(s.text, q)}</div>
+    </div>`).join('') || `<div style="color:var(--muted2);font-size:12px;padding:16px 0;">nenhum segmento encontrado</div>`;
+}
+
+document.getElementById('searchBox').addEventListener('input', e=>renderResults(e.target.value));
+
+function openDetail(c){
+  document.getElementById('libView').classList.add('hide');
+  document.getElementById('detailView').classList.add('show');
+  document.getElementById('detTitle').textContent = c.title;
+  renderResults('Mbappé');
+  document.getElementById('searchBox').value='Mbappé';
+}
+function showLib(){
+  document.getElementById('libView').classList.remove('hide');
+  document.getElementById('detailView').classList.remove('show');
+}
+
+renderResults('Mbappé');
+</script>
+</body>
+</html>
